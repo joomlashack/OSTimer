@@ -5,11 +5,34 @@ OSTimer
 
 ## About
 
-The module displays a countdown to an event of your choice. Now developed (and improved) by http://www.joomlashack.com, it was originally developed by Beliyadm from http://blog.pbelkov.com
+OSTimer is a Joomla site module that shows a countdown to an event of your choice. It is developed and maintained by [Joomlashack](https://www.joomlashack.com/joomla-extensions/ostimer/). It was originally created by Beliyadm (http://blog.pbelkov.com).
+
+This repository holds the free edition. It is also listed on the [Joomla Extensions Directory](https://extensions.joomla.org/extension/ostimer/).
+
+## Features
+
+- Countdown in days, hours, minutes and seconds, updated live in the browser or shown as static text
+- Event title, date and link
+- Event time set in any timezone, with the option to show the date in each visitor's own local time
+- Choice of date and time formats, displayed in the site's language
+- Custom message when the countdown ends, or hide the module after the event
+- Custom number color, optional stylesheet, and support for template layout overrides
+- Translations: English, Spanish and Dutch
 
 ## Requirements
 
-Joomla 3.x
+- Joomla 3.9 or later
+- PHP 7.4 or later with the `intl` extension
+
+## Installation
+
+Install the packaged module from the Joomla Extension Manager. The package also installs the Joomlashack framework library it needs.
+
+Once installed, create a new **OSTimer** site module, set the event date, time and timezone, and assign it to a module position.
+
+## Development
+
+See the [Developer Guide](docs/DEVELOPER.md) for how to build packages, how the code is organized, template overrides, translations and the release process.
 
 ## License
 
