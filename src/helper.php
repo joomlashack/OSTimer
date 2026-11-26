@@ -60,7 +60,7 @@ abstract class ModOstimerHelper
 
             static::logEntry('event', $eventTime->format('c (e)'));
             static::logEntry('jsnow', $now);
-            static::logEntry('jsoffset', $offsetMinutes);
+            static::logEntry('jsoffset', (string)$offsetMinutes);
             static::logEntry('jstzid', $tzId);
 
             $userTimezone = static::createTimezone($offsetSeconds, $tzId);
@@ -79,7 +79,6 @@ abstract class ModOstimerHelper
             }
 
             return static::renderLog() . $dateString;
-
         } catch (Throwable $error) {
             static::logEntry('error', $error->getMessage());
         }
@@ -94,7 +93,7 @@ abstract class ModOstimerHelper
      * or EST) because the data tables have been found to be unreliable for
      * our purposes here.
      *
-     * @param ?int    $offset   GMT offset seconds (west < 0, east > 0)
+     * @param int     $offset   GMT offset seconds (west < 0, east > 0)
      * @param ?string $tzString Recognized Intl Timezone ID
      *
      * @return ?DateTimeZone
@@ -116,7 +115,6 @@ abstract class ModOstimerHelper
                             return $timezone;
                         }
                     }
-
                 } catch (Throwable $error) {
                     static::logEntry('tzerror', $error->getMessage());
                 }
@@ -138,7 +136,6 @@ abstract class ModOstimerHelper
                                     return $timezone;
                                 }
                                 static::logEntry('tzreject', $tzId);
-
                             } catch (Exception $error) {
                                 static::logEntry('tzbad', $tzId);
                             }
@@ -159,12 +156,9 @@ abstract class ModOstimerHelper
                 static::logEntry('gmtok', $gmtString);
 
                 return $timezone;
-
             } catch (Exception $error) {
                 static::logEntry('gmtfail', $gmtString);
             }
-
-
         } catch (Exception $error) {
             static::logEntry('error', $error->getMessage());
         }
@@ -187,7 +181,6 @@ abstract class ModOstimerHelper
                     join('</li><li>', static::$log)
                 );
             }
-
         } catch (Throwable $error) {
             // ignore
         }
@@ -203,7 +196,6 @@ abstract class ModOstimerHelper
     {
         if ($text) {
             static::$log[] = sprintf('%s: %s', strtoupper($label), $text);
-
         } else {
             static::$log[] = sprintf('<i class="icon-info"></i>%s', $label);
         }

@@ -24,7 +24,9 @@
 
 namespace Alledia\OSTimer\Free\Joomla;
 
+// phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols
 defined('_JEXEC') or die();
+// phpcs:enable PSR1.Files.SideEffects.FoundWithSymbols
 
 use Alledia\OSTimer\AbstractModule;
 

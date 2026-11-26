@@ -7,6 +7,7 @@ This guide is for people who build, change or extend the OSTimer module (`mod_os
 - [Repository layout](#repository-layout)
 - [Requirements](#requirements)
 - [Building a package](#building-a-package)
+- [Testing](#testing)
 - [How the module works](#how-the-module-works)
 - [Template overrides and styling](#template-overrides-and-styling)
 - [Settings reference](#settings-reference)
@@ -30,12 +31,18 @@ This guide is for people who build, change or extend the OSTimer module (`mod_os
 | `src/language/` | Language files for en-GB, es-ES and nl-NL |
 | `src/script.installer.php` | Install/update script |
 | `build.xml`, `build.dist.properties` | Phing configuration for ShackBuilder |
+| `composer.json` | Package metadata ShackBuilder reads, and the `test`, `lint` and `analyse` scripts |
+| `codeception.yml`, `tests/` | Codeception unit tests and their fixtures |
+| `phpstan.neon.dist`, `tests/phpstan/` | PHPStan configuration and stubs |
 | `packages/` | Build output (ignored by git) |
 
 ## Requirements
 
 - PHP 7.4 to 8.5 with the `intl`, `json` and `simplexml` extensions.
 - Joomla 3.10 to 6.x.
+- The **Joomlashack framework** library (`allediaframework`) installed on the site. The packaged module installs it automatically.
+- To build packages: [Phing](https://www.phing.info/) and local copies of the Joomlashack build projects listed below.
+- To run the tests: PHP 8.2 or later with the `intl` and `pdo_sqlite` extensions, Composer, and a Joomla checkout. See [Testing](#testing).
 
 The installer enforces the minimums: `<targetplatform>` (Joomla) and `<phpminimum>` in the manifest's `<alledia>` block are "this version or later" checks. There is no maximum. Leave `target-platform` in `composer.json` at `.*`, because ShackBuilder resets it on every build.
 
@@ -54,9 +61,8 @@ Each Joomla version supports only part of that PHP range, so the combinations in
 - Use `Joomla\CMS\*` (or `Alledia\Framework\*`) classes, never the `J*` aliases such as `JFactory`. Joomla 6 only loads those aliases when the Backward Compatibility 6 plugin's class-aliases option is on, which is off by default.
 - Don't pass `null` to PHP string functions; PHP 8.1 and later report it as deprecated.
 - The settings form uses Joomla 4 field layouts. On Joomla 3.10, `joomla.form.field.radio.switcher` is a core transition layout that renders as a button group, and list fields ignore `layout`, so `list-fancy-select` has no effect. These layouts would break on Joomla 3.9, which is why 3.10 is the minimum. The framework's field classes (`Alledia\Framework\Joomla\Form\Field\*`) can supply Joomla 3 layouts (`<layout>_j3.php`), but only for fields that extend them; this form uses core field types.
-- Still working but deprecated in Joomla 6: `Document::addScriptDeclaration()` (to be removed in Joomla 7) and `$db->getQuery(true)` (use `createQuery()` once Joomla 3 support is dropped).
-- The **Joomlashack framework** library (`allediaframework`) installed on the site. The packaged module installs it automatically.
-- To build packages: [Phing](https://www.phing.info/) and local copies of the Joomlashack build projects listed below.
+- Still working but deprecated in Joomla 6: `Factory::getDocument()` and `Document::addScriptDeclaration()` (to be removed in Joomla 7), and `$db->getQuery(true)` (use `createQuery()` once Joomla 3 support is dropped).
+- The test suite runs against Joomla 3.10, 4, 5 and 6, so run it against more than one before a release.
 
 ## Building a package
 
@@ -96,9 +102,71 @@ The manifest's `<alledia>` block tells the build what to bundle:
 - **ShackExtensionSupport** is packaged as the `osmylicensesmanager` system plugin.
 - **ShackDefaultFiles** and **ShackInstaller** supply files that are listed in the manifest but not stored in this repo, such as the `form/` and `views/` folders, `media/images/`, and `library/Installer/` (which `script.installer.php` requires).
 
-Because of this, `src/` can't be zipped and installed directly. Always install a built package.
+Because of this, `src/` can't be zipped and installed directly. Always install a built package. To try a change on a site, install the built zip through **System → Install → Extensions**.
 
-There is no automated test suite. Check changes by installing the built package on a Joomla test site.
+## Testing
+
+The test tools live in `tests/composer.json`, separate from the module's own `composer.json`. Each script below installs them into `tests/vendor` the first time it runs. They need PHP 8.2 or later with the `intl` and `pdo_sqlite` extensions.
+
+The tests and PHPStan load real Joomla and framework classes, so they need the same checkouts as the build, plus a Joomla checkout. Each path is read from an environment variable, then from `build.properties`, then from ShackBuilder's `global.properties`:
+
+| Environment variable | Property | Checkout |
+| --- | --- | --- |
+| `JOOMLA_PATH` | `project.Joomla.path` | A Joomla site or source checkout (3.10 to 6.x) |
+| `SHACKFRAMEWORK_PATH` | `project.ShackFramework.path` | ShackFramework |
+| `SHACKINSTALLER_PATH` | `project.ShackInstaller.path` | ShackInstaller |
+| `SHACKDEFAULTFILES_PATH` | `project.ShackDefaultFiles.path` | ShackDefaultFiles |
+
+Run these from the repository root:
+
+| Command | What it does |
+| --- | --- |
+| `composer test` | Runs the Codeception unit tests |
+| `composer analyse` | Runs PHPStan (level 5) on `src` against the Joomla checkout |
+| `composer lint` | Checks `src` and `tests` against PSR-12 (`composer lint:fix` fixes what it can) |
+| `composer lint:compat` | Checks that `src` runs on PHP 7.4 and later (PHPCompatibility) |
+| `composer check` | Runs lint, lint:compat, analyse and test, stopping at the first failure |
+
+To run one test class or one test:
+
+```sh
+php tests/vendor/bin/codecept run Unit ModuleTest
+php tests/vendor/bin/codecept run Unit ModuleTest:testCountdownBeforeTheEvent
+```
+
+To test or analyse against another Joomla version, set `JOOMLA_PATH`:
+
+```sh
+JOOMLA_PATH=/path/to/joomla3 composer test
+JOOMLA_PATH=/path/to/joomla3 composer analyse
+```
+
+The suite and PHPStan pass on Joomla 3.10, 4, 5 and 6, with PHP 8.2 to 8.5. Run both against Joomla 3.10 and the newest Joomla release before a release. The tests can't run on PHP 7.4 to 8.1, so `composer lint:compat` covers those versions.
+
+Any PHP error or deprecation fails a test. The exceptions are deprecations raised inside the Joomla checkout that the module can't cause, such as implicitly nullable parameters or the PDO methods Joomla's SQLite driver calls; see `ModuleTestCase::ignoreJoomlaDeprecations()`. Deprecations about how Joomla is called, such as passing `null`, still fail, because the module can cause them.
+
+`tests/composer.json` pins `psr/container` to 1.x. Joomla 4 and 5's dependency injection container can't load alongside 2.x.
+
+### What the tests cover
+
+- **`ModuleTest`** renders the module with the default layout: the day count and its singular form, the live and static countdowns, the last day with and without "0 Days", expired events (end text, default text, hidden), the date with each timezone label, saved dates with a time, the site language, the event's timezone, the title, the link, the visitor's-local-time script and its request, the stylesheet, the wrapper classes, the number color, the Pro image setting, two modules on one page, and the `mod_ostimer.php` entry point.
+- **`DateTimeTest`** checks every shipped date and time format, names in the site language, the AM/PM case for `%p`, `%P` and `%r` in each language, that the time is shown in the date's own timezone, and `getJSUTCArray()`.
+- **`AjaxHelperTest`** calls `ModOstimerHelper::getAjax()` with the request the module's script sends: the browser's timezone, the offset fallbacks, the timezone label, the debug log, and invalid or missing input.
+- **`ManifestTest`** checks that every file and folder the manifest lists exists, in `src` or in the repos ShackBuilder pulls in. It also checks that the manifest agrees with `composer.json` and the PHPStan settings, the installer class name, every field type and `showon` condition, that every setting the code reads is in the form (or is a Pro setting), that the format options are language keys, and the update server URL.
+- **`LanguageTest`** checks that the `.ini` files parse, have no duplicate keys, use the module's prefix, and have the same keys in every language. It also checks that every string the manifest and code use is defined, that the date and time formats only use tokens `DateTime` converts, and that each countdown unit has one `%s`.
+
+### How the module tests run
+
+Tests that need Joomla extend `Tests\Support\ModuleTestCase`. `tests/bootstrap.php` builds a site folder in `tests/_output/site` with `modules/mod_ostimer` linked to `src`, so the framework and `ModuleHelper` find the manifest and layouts where they would on a site. Each test gets:
+
+- a `TestApplication` and `TestDocument` (in `tests/Support/Fixtures`) that record messages and scripts;
+- a language that translates with the module's own `.ini` file; call `$this->setLanguage('es-ES')` to switch;
+- an in-memory SQLite database with an empty `#__extensions` table, for the framework's extension lookup;
+- recorded calls instead of real output for `HTMLHelper::_('jquery.framework')`, `('stylesheet')` and `('image')`, in `$this->htmlCalls`.
+
+`$this->createModule($params)` creates the module the way `mod_ostimer.php` does, `$this->eventAt($time, $params)` builds the settings for an event at a given time, `$this->render($module)` returns its output, and `$this->getEvent($module)` returns the data the layout receives.
+
+PHPStan analyses `src` only. `tests/phpstan/paths.php` points it at the framework, ShackInstaller and Joomla checkouts, and the `stubs*.php` files declare the legacy class names Joomla only creates at runtime. Layouts are allowed to use the module's protected members, because they run inside its `init()` method.
 
 ## How the module works
 
@@ -272,21 +340,24 @@ To see this, check the network request to `index.php?option=com_ajax&module=osti
 
 ## Releasing a new version
 
-1. Update `<version>` and `<creationDate>` in `src/mod_ostimer.xml`.
-2. Add any removed files or folders to `<obsolete>` in the manifest.
-3. Commit with the message `Release vX.Y.Z`.
-4. Build the package with `phing`.
+1. Run `composer check`, and `composer test` and `composer analyse` against Joomla 3.10 as well.
+2. Update `<version>` and `<creationDate>` in `src/mod_ostimer.xml`.
+3. Add any removed files or folders to `<obsolete>` in the manifest.
+4. Commit with the message `Release vX.Y.Z`.
+5. Build the package with `phing`.
 
 ## Coding conventions
 
 - Every PHP file starts with the Joomlashack GPL header block and `defined('_JEXEC') or die();`.
-- Code follows the PSR coding standards and is checked with PHP_CodeSniffer. Classes that Joomla requires to be global (`ModOstimerHelper`, `mod_ostimerInstallerScript`) turn off the relevant checks with `phpcs:disable` comments.
+- Code follows PSR-12; check it with `composer lint`. Keep the `phpcs:disable`/`enable` comments around `defined('_JEXEC')` in files that declare classes. Classes that Joomla requires to be global (`ModOstimerHelper`, `mod_ostimerInstallerScript`) turn off the relevant checks the same way.
 - Put new classes under `src/library/Alledia/OSTimer/` in the `Alledia\OSTimer` namespace so the autoloader finds them.
-- Code must run on every PHP version from 7.4 to 8.5. Lint with each version you have, e.g. `php -l`.
+- Code must run on every PHP version from 7.4 to 8.5. `composer lint:compat` checks this.
 
 ## Known issues
 
 - **Year around New Year.** The supplied date formats use `%G`, which is the ISO week-numbering year, not the calendar year. For a few days around 1 January the shown year can be off by one (for example, 31 December 2029 shows as 2030). Using `%Y` in the format strings would fix this.
 - **Caching.** The seconds remaining are worked out on the server and written into the page. If the page or module output is cached, the countdown starts from the cached time and runs ahead or behind.
-- **`ev_image`.** The code reads an `ev_image` setting, but the Free manifest has no field for it.
+- **`ev_image`.** The code reads an `ev_image` setting, but only the Pro edition's manifest has a field for it.
+- **Script after the event.** When the event has passed, the live countdown script is still printed. It doesn't find its element and logs "`<n>` Not found" to the browser console.
+- **GMT fallback sign.** When `getAjax()` can't match the browser's offset to any timezone, it builds a `GMT±hh:mm` zone. For offsets west of UTC smaller than one hour the sign comes out positive. No current timezone has such an offset, so it only affects that last fallback.
 - **Without `intl`.** The `strftime()` fallback is deprecated from PHP 8.1, so sites without `intl` get deprecation notices on PHP 8.1 and later. PHP 9 is expected to remove `strftime()`.

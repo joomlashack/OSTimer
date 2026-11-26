@@ -4,10 +4,14 @@
 *~
 *.bak
 build.properties
+vendor/
+composer.lock
+phpstan.neon
 
 !.gitignore
 !.gitkeep
 !.htaccess
+!tests/composer.lock
 
 # Icon must ends with two \r.
 Icon
@@ -57,3 +61,4 @@ _notes/
 error_log
 config.codekit
 tests/_output/*
+tests/Support/_generated/

@@ -22,6 +22,8 @@
  * along with OSTimer.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+// phpcs:disable PSR1.Files.SideEffects
+
 defined('_JEXEC') or die();
 
 use Alledia\Framework\AutoLoader;
@@ -44,7 +46,6 @@ try {
 
         define('OSTIMER_LOADED', true);
     }
-
 } catch (Throwable $error) {
     Factory::getApplication()->enqueueMessage('[OSTimer] Unable to initialize: ' . $error->getMessage(), 'error');
 

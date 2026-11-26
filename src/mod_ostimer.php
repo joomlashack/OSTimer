@@ -22,22 +22,24 @@
  * along with OSTimer.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-defined('_JEXEC') or die();
-
 use Alledia\OSTimer\AbstractModule;
+use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Language;
 use Joomla\Registry\Registry;
+
+defined('_JEXEC') or die();
 
 /**
  * @var object           $module
  * @var string[]         $attribs
  * @var string           $chrome
- * @var JApplicationSite $app
+ * @var SiteApplication  $app
  * @var string           $scope
  * @var Registry         $params
  * @var string           $template
  * @var string           $path
- * @var JLanguage        $lang
+ * @var Language         $lang
  * @var string           $coreLanguageDirectory
  * @var string           $extensionLanguageDirectory
  * @var string[]         $langPaths

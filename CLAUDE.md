@@ -12,7 +12,7 @@ Full developer documentation (settings reference, template override requirements
 
 ## Build
 
-There is no test suite, linter config or Composer dependency install. Packages are built with Phing via Joomlashack's external **ShackBuilder** project:
+Packages are built with Phing via Joomlashack's external **ShackBuilder** project:
 
 ```sh
 cp build.dist.properties build.properties   # then set builder.path and project.*.path
@@ -22,6 +22,26 @@ phing                                       # default target "build"; output goe
 `build.xml` is only a thin client that imports `${builder.path}/src/build.xml`. The build pulls in related extensions from sibling repos configured in `build.properties` (ShackInstaller, ShackDefaultFiles, ShackFramework, ShackExtensionSupport) according to the `<alledia>` block in `src/mod_ostimer.xml`. Some folders listed in the manifest's `<files>`/`<media>` (e.g. `form`, `views`, `media/images`, `library/Installer`) are not in this repo; they are supplied by those included projects at build time.
 
 Releases are a commit that bumps `<version>` and `<creationDate>` in `src/mod_ostimer.xml`.
+
+## Testing
+
+The test tools are in `tests/composer.json`, installed into `tests/vendor` by the root `composer.json` scripts. They need PHP 8.2+ with `intl` and `pdo_sqlite`, plus checkouts found through env vars or `build.properties`/ShackBuilder's `global.properties`: `JOOMLA_PATH` (`project.Joomla.path`), `SHACKFRAMEWORK_PATH`, `SHACKINSTALLER_PATH`, `SHACKDEFAULTFILES_PATH` (`project.Shack*.path`).
+
+```sh
+composer check         # lint, lint:compat, analyse, test; stops at the first failure
+composer test          # Codeception unit suite
+composer analyse       # PHPStan level 5 on src
+composer lint          # PSR-12 on src and tests (lint:fix to repair)
+composer lint:compat   # PHPCompatibility, PHP 7.4+, on src
+php tests/vendor/bin/codecept run Unit ModuleTest:testCountdownBeforeTheEvent   # one test
+JOOMLA_PATH=~/Documents/Common/joomla.3 composer test                          # another Joomla version
+```
+
+- The suite and PHPStan pass on Joomla 3.10, 4, 5 and 6 with PHP 8.2–8.5. Check Joomla 3.10 and the newest version after changing `src`.
+- Codeception turns every PHP deprecation into a failure. `ModuleTestCase::ignoreJoomlaDeprecations()` only lets through specific deprecations raised inside the Joomla checkout. Never widen it to anything the module's own code could cause.
+- `tests/bootstrap.php` links `tests/_output/site/modules/mod_ostimer` to `src` and stubs the framework's `include.php`; Joomla 3 gets its legacy loader, Joomla 4 its class aliases, and Joomla 3–5 joomla/string's `utf8_*` files. `ModuleTestCase` supplies the application, document, language, SQLite `#__extensions` and recorded `HTMLHelper` calls; see "How the module tests run" in `docs/DEVELOPER.md`.
+- `tests/composer.json` pins `psr/container` ^1.1. With 2.x, Joomla 4 and 5's DI container fatals on load.
+- Countdown tests use events relative to now; drop seconds-sensitive assumptions (an event at exactly "+3 days" shows 2 days once seconds are truncated).
 
 ## Architecture
 
@@ -36,4 +56,5 @@ Releases are a commit that bumps `<version>` and `<creationDate>` in `src/mod_os
 ## Conventions
 
 - Every PHP file starts with the standard Joomlashack GPL docblock header and `defined('_JEXEC') or die();`.
-- Code is checked with PHP_CodeSniffer (PSR rules; no ruleset is in the repo). Non-namespaced Joomla classes (`ModOstimerHelper`, `mod_ostimerInstallerScript`) use `phpcs:disable` comments for the expected violations.
+- `src` and `tests` must pass `composer lint` (PSR-12) and `src` must pass `composer lint:compat`. Keep the `phpcs:disable`/`enable` comments around `defined('_JEXEC')` in class files and around the non-namespaced classes (`ModOstimerHelper`, `mod_ostimerInstallerScript`). Put `use` statements before `defined('_JEXEC')`, or PHPStan won't resolve docblock types.
+- Layouts run inside the module's `init()`; use `$event->instanceId`, not `static::$instance`, in layouts.

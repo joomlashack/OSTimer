@@ -30,7 +30,9 @@ use DateTimeZone;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 
+// phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols
 defined('_JEXEC') or die();
+// phpcs:enable PSR1.Files.SideEffects.FoundWithSymbols
 
 abstract class AbstractModule extends AbstractFlexibleModule
 {
@@ -152,7 +154,7 @@ abstract class AbstractModule extends AbstractFlexibleModule
 
         if ($eventDisplayDate) {
             $dateFormat     = Text::_($params->get('ev_ddate_format', 'MOD_OSTIMER_DATE_FORMAT_US'));
-            $timeFormat     = Text::_($params->get('ev_dtime_format'));
+            $timeFormat     = Text::_($params->get('ev_dtime_format', ''));
             $timezoneFormat = $params->get('show_timezone', '');
 
             $userTime = $params->get('ev_user');
@@ -188,7 +190,6 @@ jQuery(document).ready(function() {
 });
 JSCRIPT;
                 Factory::getDocument()->addScriptDeclaration($jScript);
-
             } else {
                 $this->event->date = $eventTime->localeFormat(trim($dateFormat . ' ' . $timeFormat));
                 if ($timeFormat && $timezoneFormat) {
@@ -199,10 +200,8 @@ JSCRIPT;
 
         if ($this->event->expired) {
             $this->event->DetailCount = $eventEndTime;
-
         } elseif ($this->event->JS_enable) {
             $this->event->DetailCount = '<span id="clockJS' . static::$instance . '"></span>';
-
         } elseif ($eventDisplayHour && !$eventJs) {
             $this->event->DetailCount = join(
                 ' ',
@@ -211,7 +210,6 @@ JSCRIPT;
                     Text::plural('MOD_OSTIMER_TRANSLATE_MINUTE', $timeLeft->i)
                 ]
             );
-
         }
 
         if ($eventDisplayURL && $eventURL && $eventURLTitle) {

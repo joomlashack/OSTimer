@@ -1,0 +1,27 @@
+includes:
+    - tests/phpstan/paths.php
+
+parameters:
+    level: 5
+    # Supported PHP versions, from the <alledia> block in src/mod_ostimer.xml
+    phpVersion:
+        min: 70400
+        max: 80599
+    tmpDir: tests/_output/phpstan
+    paths:
+        - src
+    bootstrapFiles:
+        - tests/phpstan/bootstrap.php
+    ignoreErrors:
+        # ShackBuilder adds ShackInstaller's library to the package
+        -
+            identifier: requireOnce.fileNotFound
+            path: src/script.installer.php
+        # Layouts run inside AbstractFlexibleModule::init(), so $this is the module
+        # and the layout can use its protected members
+        -
+            identifier: property.protected
+            path: src/tmpl/*
+        -
+            identifier: method.protected
+            path: src/tmpl/*

@@ -43,29 +43,29 @@ $event = $this->event;
             echo HTMLHelper::_(
                 'image',
                 $event->image,
-                htmlspecialchars((string)$event->title)
+                htmlspecialchars((string)$event->title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             );
             ?>
         </div>
-    <?php
+        <?php
     endif;
 
     if (empty($event->title) == false) :
         ?>
         <span class="countdown_title"><?php echo $event->title; ?></span>
-    <?php
+        <?php
     endif;
 
     if ($event->date) :
         ?>
         <span class="countdown_displaydate"><?php echo $event->date; ?></span>
-    <?php
+        <?php
     endif;
 
     if ($this->showDay) :
         ?>
         <span class="countdown_daycount" style="<?php echo 'color: ' . $this->eventColor . ';'; ?>">
-            <span id="<?php echo 'clockDayJS' . static::$instance ?>">
+            <span id="<?php echo 'clockDayJS' . $event->instanceId; ?>">
                 <?php echo Text::plural('MOD_OSTIMER_TRANSLATE_DAY', $event->days); ?>
             </span>
         </span>
@@ -77,13 +77,13 @@ $event = $this->event;
         <span class="countdown_hourcount" style="<?php echo 'color: ' . $this->eventColor . ';'; ?>">
         <?php echo $event->DetailCount; ?>
         </span>
-    <?php
+        <?php
     endif;
 
     if (empty($event->detailLink) == false) :
         ?>
         <span class="countdown_link"><?php echo $event->detailLink; ?></span>
-    <?php
+        <?php
     endif;
 
     if ($event->JS_enable) :

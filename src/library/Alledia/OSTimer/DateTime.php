@@ -28,7 +28,9 @@ use Alledia\Framework\Factory;
 use IntlDateFormatter;
 use Joomla\String\StringHelper;
 
+// phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols
 defined('_JEXEC') or die();
+// phpcs:enable PSR1.Files.SideEffects.FoundWithSymbols
 
 class DateTime extends \DateTime
 {
@@ -98,14 +100,15 @@ class DateTime extends \DateTime
             $formatter->setPattern($pattern);
 
             return $formatter->format($time);
-
         }
 
         // @TODO: can we drop this legacy method entirely?
-        $systemLocale = setlocale(LC_TIME, 0);
+        $systemLocale = setlocale(LC_TIME, '0');
 
         setlocale(LC_TIME, $locale);
 
+        // Only without the intl extension. Deprecated in PHP 8.1, see docs/DEVELOPER.md
+        // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions.strftimeDeprecated
         $stringDate = strftime($format, $time);
 
         setlocale(LC_TIME, $systemLocale);
