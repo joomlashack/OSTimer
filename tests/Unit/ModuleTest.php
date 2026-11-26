@@ -93,10 +93,11 @@ class ModuleTest extends ModuleTestCase
 
     /**
      * A cached copy can be shown long after it was built, so the seconds left when
-     * it was built are wrong. The script counts to the event's own time instead,
-     * by the visitor's clock.
+     * it was built are wrong. The script then counts to the event's own time
+     * instead, by the visitor's clock. The Pro edition's Countdown Clock option
+     * (ev_clock) overrides this, so the free edition ignores it.
      *
-     * @dataProvider cacheProvider
+     * @dataProvider clockProvider
      */
     public function testClock(array $params, int $globalCaching, array $plugins, bool $visitorClock): void
     {
@@ -120,7 +121,7 @@ class ModuleTest extends ModuleTestCase
      *
      * @return array[]
      */
-    public function cacheProvider(): array
+    public function clockProvider(): array
     {
         return [
             'no caching'                  => [[], 0, [], false],
@@ -131,6 +132,7 @@ class ModuleTest extends ModuleTestCase
             'page cache'                  => [[], 0, ['system/cache'], true],
             'page cache and module cache' => [['cache' => 1], 1, ['system/cache'], true],
             'other plugins'               => [[], 0, ['system/sef', 'content/cache'], false],
+            'pro setting is ignored'      => [['ev_clock' => 'server'], 0, ['system/cache'], true],
         ];
     }
 

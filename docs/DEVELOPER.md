@@ -218,7 +218,7 @@ When **Show hours and minutes** and **JavaScript effect** are both on and the ev
 - `#clockJS{instanceId}`: hours, minutes and seconds (inside `DetailCount`), then the end text
 - `#clockDayJS{instanceId}`: the day count, cleared when the countdown ends
 
-Which clock the countdown follows depends on whether the output can be cached, as worked out by `AbstractModule::isOutputCached()`:
+Which clock the countdown follows is decided by `AbstractModule::useVisitorClock()`. In the free edition it depends on whether the output can be cached, as worked out by `AbstractModule::isOutputCached()`:
 
 - **Not cached: server time.** `endTime` is the page-load time plus `event->seconds`, the seconds left by the server's clock when the page was built. A visitor whose computer clock is wrong still sees the right countdown.
 - **Cached: visitor's clock.** A cached copy can be shown long after it was built, so the seconds left when it was built would be wrong. `endTime` is the event's own time (`event->timestamp`), measured against the visitor's clock. The day count in the HTML is corrected on the first tick.
@@ -227,6 +227,8 @@ The output counts as cached when either of these is on:
 
 - **Joomla's module cache:** the module's **Caching** option is "Use global" and global caching is on in the Global Configuration. This is the same test Joomla's module renderer uses; with a `cachemode` of `id` or `safeuri` Joomla leaves caching to the module, which OSTimer doesn't do.
 - **The System - Page Cache plugin** is enabled.
+
+The Pro edition overrides `useVisitorClock()` with a **Countdown Clock** setting (`ev_clock`): Server, Visitor, or Automatic, which is the behavior described above.
 
 Unit labels come from the `MOD_OSTIMER_TRANSLATE_*` language strings.
 
@@ -367,7 +369,7 @@ To see this, check the network request to `index.php?option=com_ajax&module=osti
 
 ## Known issues
 
-- **Caching the module can't detect.** The live countdown switches to the visitor's clock when Joomla's module cache or the System - Page Cache plugin is on (see [Live countdown](#live-countdown)). Other caches, such as a CDN, a reverse proxy or a third-party page cache extension, can't be detected, so a countdown served from them starts from the seconds left when the page was built. Without the live countdown (**JavaScript effect** off), any cached copy shows the hours and minutes, and the day count, from when it was built.
+- **Caching the module can't detect.** The live countdown switches to the visitor's clock when Joomla's module cache or the System - Page Cache plugin is on (see [Live countdown](#live-countdown)). Other caches, such as a CDN, a reverse proxy or a third-party page cache extension, can't be detected, so a countdown served from them starts from the seconds left when the page was built. The Pro edition's **Countdown Clock** setting can force the visitor's clock for sites behind one. Without the live countdown (**JavaScript effect** off), any cached copy shows the hours and minutes, and the day count, from when it was built.
 - **Translators: use `%Y` for the year.** `%G` is the ISO week-numbering year, which differs from the calendar year for a few days around 1 January (31 December 2029 is in week 1 of 2030). `DateTimeTest::testYearAroundNewYear` checks the shipped formats.
 - **`ev_image`.** The code reads an `ev_image` setting, but only the Pro edition's manifest has a field for it.
 - **Without `intl`.** The `strftime()` fallback is deprecated from PHP 8.1, so sites without `intl` get deprecation notices on PHP 8.1 and later. PHP 9 is expected to remove `strftime()`.

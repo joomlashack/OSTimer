@@ -139,7 +139,7 @@ abstract class AbstractModule extends AbstractFlexibleModule
             'date'         => null,
             'timestamp'    => $eventTime->getTimestamp(),
             'seconds'      => $eventTime->getTimestamp() - $now->getTimestamp(),
-            'visitorClock' => $this->isOutputCached(),
+            'visitorClock' => $this->useVisitorClock(),
             'title'        => $eventDisplayTitle ? $eventTitle : null,
             'textEnd'      => $eventEndTime,
             'days'         => $timeLeft->format('%r%a'),
@@ -385,6 +385,18 @@ JSCRIPT;
             })(<?php echo $this->event->instanceId; ?>);
         </script>
         <?php
+    }
+
+    /**
+     * Which clock the live countdown follows: the visitor's when the output can be
+     * cached, otherwise the server's. The Pro edition adds a Countdown Clock option
+     * to choose.
+     *
+     * @return bool True for the visitor's clock, false for the server's
+     */
+    protected function useVisitorClock(): bool
+    {
+        return $this->isOutputCached();
     }
 
     /**
