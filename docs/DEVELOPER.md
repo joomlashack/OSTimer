@@ -41,7 +41,7 @@ This guide is for people who build, change or extend the OSTimer module (`mod_os
 - PHP 7.4 to 8.5 with the `intl`, `json` and `simplexml` extensions.
 - Joomla 3.10 to 6.x.
 - The **Joomlashack framework** library (`allediaframework`) installed on the site. The packaged module installs it automatically.
-- To build packages: [Phing](https://www.phing.info/) and local copies of the Joomlashack build projects listed below.
+- To build packages: ShackBuilder 5, which needs [Phing](https://www.phing.info/) 3.1 and PHP 8.4, and local copies of the Joomlashack build projects listed below. Run `composer install` once in the ShackBuilder checkout.
 - To run the tests: PHP 8.2 or later with the `intl` and `pdo_sqlite` extensions, Composer, and a Joomla checkout. See [Testing](#testing).
 
 The installer enforces the minimums: `<targetplatform>` (Joomla) and `<phpminimum>` in the manifest's `<alledia>` block are "this version or later" checks. There is no maximum. Leave `target-platform` in `composer.json` at `.*`, because ShackBuilder resets it on every build.
@@ -74,7 +74,7 @@ Packages are built with Phing through Joomlashack's **ShackBuilder** project. `b
    cp build.dist.properties build.properties
    ```
 
-2. Edit `build.properties` (it is ignored by git) and set:
+2. Edit `build.properties` (it is ignored by git) and set the paths below. The `project.Shack*.path` properties can instead be set once for the whole machine in ShackBuilder's `global.properties`; any set in `build.properties` override the global values.
 
    | Property | Value |
    | --- | --- |
@@ -84,7 +84,7 @@ Packages are built with Phing through Joomlashack's **ShackBuilder** project. `b
    | `project.ShackExtensionSupport.path` | Path to ShackExtensionSupport |
    | `project.ShackDefaultFiles.path` | Path to ShackDefaultFiles |
 
-   Optional: `builder.phplint=1` checks all PHP in the assembled package, and `project.movePackage=1` with `project.movePackageTo=<folder>` moves the finished package elsewhere.
+   Optional: `builder.debug=1` keeps the intermediate `packages/tmp` folder and writes the build properties to `package.properties`, and `project.movePackage=1` with `project.movePackageTo=<folder>` moves the finished package elsewhere.
 
 3. Run the build from the repo root:
 
