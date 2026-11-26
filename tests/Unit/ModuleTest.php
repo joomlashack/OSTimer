@@ -145,6 +145,8 @@ class ModuleTest extends ModuleTestCase
         $this->assertTrue($event->expired);
         $this->assertSame('-1', $event->days);
         $this->assertStringNotContainsString('id="clockJS', $output);
+        // There's nothing left to count down
+        $this->assertStringNotContainsString('<script', $output);
         $this->assertStringNotContainsString('countdown_daycount', $output);
         $this->assertMatchesRegularExpression(
             '#<span class="countdown_hourcount"[^>]*>\s*All done\s*</span>#',

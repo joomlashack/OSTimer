@@ -141,7 +141,7 @@ abstract class AbstractModule extends AbstractFlexibleModule
             'textEnd'     => $eventEndTime,
             'days'        => $timeLeft->format('%r%a'),
             'expired'     => $timeLeft->invert == 1,
-            'JS_enable'   => $eventDisplayHour && $eventJs,
+            'JS_enable'   => $eventDisplayHour && $eventJs && $timeLeft->invert == 0,
             'DetailCount' => null,
             'detailLink'  => null,
             'image'       => $eventImage
