@@ -43,7 +43,7 @@ $event = $this->event;
             echo HTMLHelper::_(
                 'image',
                 $event->image,
-                htmlspecialchars($event->title)
+                htmlspecialchars((string)$event->title)
             );
             ?>
         </div>

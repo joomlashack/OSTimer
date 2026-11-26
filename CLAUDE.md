@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-OSTimer (`mod_ostimer`) is a Joomla **site module** by Joomlashack that displays a countdown to a configured event. This repo is the **Free** variant (`<variant>FREE</variant>` in the manifest). PHP >= 7.4 with the `intl`, `json` and `simplexml` extensions (see `composer.json`); manifest targets Joomla 3.9+. The manifest's Joomla 4 form field layouts work on Joomla 3.10: core ships a `radio.switcher` transition layout and J3 list fields ignore `layout`. The framework's `Alledia\Framework\Joomla\Form\Field\*` classes (with `_j3` layout fallbacks) only apply to fields that extend them.
+OSTimer (`mod_ostimer`) is a Joomla **site module** by Joomlashack that displays a countdown to a configured event. This repo is the **Free** variant (`<variant>FREE</variant>` in the manifest). PHP >= 7.4 with the `intl`, `json` and `simplexml` extensions (see `composer.json`); Supported: Joomla 3.10–6.x and PHP 7.4–8.5 (manifest `<targetplatform>3.10` / `<phpminimum>7.4` are minimum-only checks in ShackInstaller). Code must stay version-agnostic: use `Alledia\Framework\Factory::getInput()` rather than `$app->input`/`getInput()`, never `J*` class aliases, and avoid passing null to PHP string functions. See "Writing code that works on every supported version" in `docs/DEVELOPER.md`.
 
 External code (framework, installer, Joomla 3–6 core) is not in this repo; PhpStorm's include paths in `.idea/php.xml` point to it, e.g. `../../Builders/AllediaFramework`, `../../Builders/ShackInstaller`, `../../Builders/ShackDefaultFiles` and `~/Documents/Common/joomla.{3,4,5}` / `Joomla.6`.
 

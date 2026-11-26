@@ -34,8 +34,27 @@ This guide is for people who build, change or extend the OSTimer module (`mod_os
 
 ## Requirements
 
-- PHP 7.4 or later with the `intl`, `json` and `simplexml` extensions.
-- Joomla 3.9 or later (the minimum declared in the manifest). The settings form uses Joomla 4 field layouts. On Joomla 3, `joomla.form.field.radio.switcher` is a core transition layout added in 3.10 that renders as a button group, and list fields ignore `layout`, so `list-fancy-select` has no effect. The Joomlashack framework's field classes (`Alledia\Framework\Joomla\Form\Field\*`) can supply Joomla 3 versions of layouts (`<layout>_j3.php`), but only for fields that extend those classes; this form uses core field types.
+- PHP 7.4 to 8.5 with the `intl`, `json` and `simplexml` extensions.
+- Joomla 3.10 to 6.x.
+
+The installer enforces the minimums: `<targetplatform>` (Joomla) and `<phpminimum>` in the manifest's `<alledia>` block are "this version or later" checks. There is no maximum. Leave `target-platform` in `composer.json` at `.*`, because ShackBuilder resets it on every build.
+
+Each Joomla version supports only part of that PHP range, so the combinations in practice are:
+
+| Joomla | PHP |
+| --- | --- |
+| 3.10 | 7.4 to 8.0 |
+| 4.x | 7.4 to 8.x |
+| 5.x | 8.1 and later |
+| 6.x | 8.3 and later |
+
+### Writing code that works on every supported version
+
+- Get request input with `Alledia\Framework\Factory::getInput()`. `$app->input` raises a deprecation notice on Joomla 6, and `getInput()` doesn't exist on Joomla 3.
+- Use `Joomla\CMS\*` (or `Alledia\Framework\*`) classes, never the `J*` aliases such as `JFactory`. Joomla 6 only loads those aliases when the Backward Compatibility 6 plugin's class-aliases option is on, which is off by default.
+- Don't pass `null` to PHP string functions; PHP 8.1 and later report it as deprecated.
+- The settings form uses Joomla 4 field layouts. On Joomla 3.10, `joomla.form.field.radio.switcher` is a core transition layout that renders as a button group, and list fields ignore `layout`, so `list-fancy-select` has no effect. These layouts would break on Joomla 3.9, which is why 3.10 is the minimum. The framework's field classes (`Alledia\Framework\Joomla\Form\Field\*`) can supply Joomla 3 layouts (`<layout>_j3.php`), but only for fields that extend them; this form uses core field types.
+- Still working but deprecated in Joomla 6: `Document::addScriptDeclaration()` (to be removed in Joomla 7) and `$db->getQuery(true)` (use `createQuery()` once Joomla 3 support is dropped).
 - The **Joomlashack framework** library (`allediaframework`) installed on the site. The packaged module installs it automatically.
 - To build packages: [Phing](https://www.phing.info/) and local copies of the Joomlashack build projects listed below.
 
@@ -161,7 +180,7 @@ The response replaces the contents of `.ostimer-mod-{moduleId} .countdown_displa
 
 ### Date formatting
 
-Date and time formats are stored as strftime-style strings (for example `%B %d, %G`). `Alledia\OSTimer\DateTime::localeFormat()` converts them to ICU patterns and formats them with `IntlDateFormatter` in the current site language. Some tokens have no exact ICU equivalent; they are marked in the `$icuFormat` map in `DateTime.php`. If `intl` is missing, it falls back to `strftime()`, which is deprecated as of PHP 8.1.
+Date and time formats are stored as strftime-style strings (for example `%B %d, %G`). `Alledia\OSTimer\DateTime::localeFormat()` converts them to ICU patterns and formats them with `IntlDateFormatter` in the current site language. Some tokens have no exact ICU equivalent; they are marked in the `$icuFormat` map in `DateTime.php`. ICU has no AM/PM token with a fixed case, so `replaceMeridiem()` replaces `%p` with the language's marker in upper case and `%P` with it in lower case (`%r` is expanded to `%I:%M:%S %p` first). If `intl` is missing, it falls back to `strftime()`, which is deprecated as of PHP 8.1.
 
 ### Installer
 
@@ -263,10 +282,11 @@ To see this, check the network request to `index.php?option=com_ajax&module=osti
 - Every PHP file starts with the Joomlashack GPL header block and `defined('_JEXEC') or die();`.
 - Code follows the PSR coding standards and is checked with PHP_CodeSniffer. Classes that Joomla requires to be global (`ModOstimerHelper`, `mod_ostimerInstallerScript`) turn off the relevant checks with `phpcs:disable` comments.
 - Put new classes under `src/library/Alledia/OSTimer/` in the `Alledia\OSTimer` namespace so the autoloader finds them.
-- Code must run on PHP 7.4.
+- Code must run on every PHP version from 7.4 to 8.5. Lint with each version you have, e.g. `php -l`.
 
 ## Known issues
 
 - **Year around New Year.** The supplied date formats use `%G`, which is the ISO week-numbering year, not the calendar year. For a few days around 1 January the shown year can be off by one (for example, 31 December 2029 shows as 2030). Using `%Y` in the format strings would fix this.
 - **Caching.** The seconds remaining are worked out on the server and written into the page. If the page or module output is cached, the countdown starts from the cached time and runs ahead or behind.
 - **`ev_image`.** The code reads an `ev_image` setting, but the Free manifest has no field for it.
+- **Without `intl`.** The `strftime()` fallback is deprecated from PHP 8.1, so sites without `intl` get deprecation notices on PHP 8.1 and later. PHP 9 is expected to remove `strftime()`.

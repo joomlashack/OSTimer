@@ -15,7 +15,7 @@
         <element publish="true">ostimer</element>
         <namespace>OSTimer</namespace>
         <license>free</license>
-        <targetplatform>3.9</targetplatform>
+        <targetplatform>3.10</targetplatform>
         <phpminimum>7.4</phpminimum>
 
         <relatedExtensions>

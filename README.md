@@ -21,8 +21,8 @@ This repository holds the free edition. It is also listed on the [Joomla Extensi
 
 ## Requirements
 
-- Joomla 3.9 or later
-- PHP 7.4 or later with the `intl` extension
+- Joomla 3.10, 4.x, 5.x or 6.x
+- PHP 7.4 to 8.5 with the `intl` extension, within the PHP range your Joomla version supports
 
 ## Installation
 

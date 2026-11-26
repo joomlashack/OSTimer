@@ -22,8 +22,8 @@
  * along with OSTimer.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use Alledia\Framework\Factory;
 use Alledia\OSTimer\DateTime;
-use Joomla\CMS\Factory;
 
 // phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols
 defined('_JEXEC') or die();
@@ -48,12 +48,12 @@ abstract class ModOstimerHelper
                 return '';
             }
 
-            $app = Factory::getApplication();
+            $input = Factory::getInput();
 
-            $event         = $app->input->getString('time');
-            $now           = $app->input->getString('date');
-            $tzId          = $app->input->getString('tzid');
-            $offsetMinutes = $app->input->getInt('offset', 0);
+            $event         = $input->getString('time', '');
+            $now           = $input->getString('date');
+            $tzId          = $input->getString('tzid');
+            $offsetMinutes = $input->getInt('offset', 0);
             $offsetSeconds = 0 - ($offsetMinutes * 60); // Javascript reports offset in inverse minutes
 
             $eventTime = new DateTime($event);
@@ -70,8 +70,8 @@ abstract class ModOstimerHelper
             }
             static::logEntry('Event', $eventTime->format('c (e)'));
 
-            $format   = $app->input->getString('display');
-            $tzFormat = $app->input->getString('tz');
+            $format   = $input->getString('display', '');
+            $tzFormat = $input->getString('tz');
 
             $dateString = $eventTime->localeFormat($format);
             if ($tzFormat) {
@@ -178,7 +178,7 @@ abstract class ModOstimerHelper
     protected static function renderLog(): string
     {
         try {
-            if (JFactory::getApplication()->input->getInt('debug') && static::$log) {
+            if (Factory::getInput()->getInt('debug') && static::$log) {
                 static::logEntry('Server', date('c (e)'));
                 static::logEntry('utc', gmdate('c (e)'));
 

@@ -26,6 +26,7 @@ namespace Alledia\OSTimer;
 
 use Alledia\Framework\Factory;
 use IntlDateFormatter;
+use Joomla\String\StringHelper;
 
 defined('_JEXEC') or die();
 
@@ -59,9 +60,6 @@ class DateTime extends \DateTime
         '%I' => 'hh',
         '%l' => 'h',
         '%M' => 'mm',
-        '%p' => 'a',
-        '%P' => 'a',// no replace for this
-        '%r' => 'hh:mm:ss a',
         '%R' => 'HH:mm',
         '%S' => 'ss',
         '%T' => 'HH:mm:ss',
@@ -91,7 +89,7 @@ class DateTime extends \DateTime
         $locale = Factory::getApplication()->getLanguage()->getTag();
 
         if (class_exists(IntlDateFormatter::class)) {
-            $pattern = $format;
+            $pattern = $this->replaceMeridiem($format, $locale, $time);
             foreach ($this->icuFormat as $strfFormat => $icuFormat) {
                 $pattern = str_replace($strfFormat, $icuFormat, $pattern);
             }
@@ -113,6 +111,41 @@ class DateTime extends \DateTime
         setlocale(LC_TIME, $systemLocale);
 
         return $stringDate;
+    }
+
+    /**
+     * ICU has no case-specific AM/PM token, and the case of its 'a' token
+     * depends on the locale (e.g. en-GB gives "pm"). Replace %p (upper case)
+     * and %P (lower case) with the locale's marker as a quoted ICU literal.
+     *
+     * @param string $format
+     * @param string $locale
+     * @param int    $time
+     *
+     * @return string
+     */
+    protected function replaceMeridiem(string $format, string $locale, int $time): string
+    {
+        // %r is strftime shorthand for %I:%M:%S %p
+        $format = str_replace('%r', '%I:%M:%S %p', $format);
+
+        if (strpos($format, '%p') === false && strpos($format, '%P') === false) {
+            return $format;
+        }
+
+        $formatter = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE);
+        $formatter->setPattern('a');
+        $marker = (string)$formatter->format($time);
+
+        $quote = function (string $text): string {
+            return "'" . str_replace("'", "''", $text) . "'";
+        };
+
+        return str_replace(
+            ['%p', '%P'],
+            [$quote(StringHelper::strtoupper($marker)), $quote(StringHelper::strtolower($marker))],
+            $format
+        );
     }
 
     /**
