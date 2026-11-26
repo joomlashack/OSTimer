@@ -142,7 +142,8 @@ class ManifestTest extends Unit
     {
         $manifest = $this->getManifest();
 
-        $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+(-[a-z]+\d*)?$/', (string)$manifest->version);
+        // As ShackBuilder's set-version writes it: 3.1.2, or 3.1.2a1, 3.1.2b1, 3.1.2rc1
+        $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+((a|b|rc)\d+)?$/', (string)$manifest->version);
         $this->assertNotFalse(strtotime((string)$manifest->creationDate), 'creationDate');
     }
 
