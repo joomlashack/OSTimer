@@ -348,7 +348,7 @@ class ModuleTest extends ModuleTestCase
                 'module'  => 'ostimer',
                 'format'  => 'raw',
                 'time'    => '2030-07-04 13:23 America/New_York',
-                'display' => '%B %d, %G %H:%M',
+                'display' => '%B %d, %Y %H:%M',
                 'tz'      => 'T',
                 'date'    => null,
                 'offset'  => null,

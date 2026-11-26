@@ -66,6 +66,24 @@ class DateTimeTest extends ModuleTestCase
         ];
     }
 
+    /**
+     * Monday 31 December 2029 is in ISO week 1 of 2030, so a format using the ISO
+     * week-numbering year (%G) would show 2030
+     *
+     * @dataProvider allLanguagesProvider
+     */
+    public function testYearAroundNewYear(string $tag): void
+    {
+        $this->setLanguage($tag);
+
+        $date = $this->createDate('2029-12-31 13:23');
+        foreach (static::getStrings($tag) as $key => $format) {
+            if (preg_match('/^MOD_OSTIMER_DATE_FORMAT_[A-Z0-9]+$/', $key)) {
+                $this->assertStringContainsString('2029', $date->localeFormat($format), $tag . ' ' . $key);
+            }
+        }
+    }
+
     public function testNamesAreInTheSiteLanguage(): void
     {
         $date = $this->createDate('2030-07-04 13:23');
@@ -126,7 +144,15 @@ class DateTimeTest extends ModuleTestCase
      */
     public function languageProvider(): array
     {
-        return [['es-ES'], ['nl-NL']];
+        return ['es-ES' => ['es-ES'], 'nl-NL' => ['nl-NL']];
+    }
+
+    /**
+     * @return string[][]
+     */
+    public function allLanguagesProvider(): array
+    {
+        return ['en-GB' => ['en-GB']] + $this->languageProvider();
     }
 
     public function testShowsTheTimeInTheDatesTimezone(): void

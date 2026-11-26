@@ -248,7 +248,7 @@ The response replaces the contents of `.ostimer-mod-{moduleId} .countdown_displa
 
 ### Date formatting
 
-Date and time formats are stored as strftime-style strings (for example `%B %d, %G`). `Alledia\OSTimer\DateTime::localeFormat()` converts them to ICU patterns and formats them with `IntlDateFormatter` in the current site language. Some tokens have no exact ICU equivalent; they are marked in the `$icuFormat` map in `DateTime.php`. ICU has no AM/PM token with a fixed case, so `replaceMeridiem()` replaces `%p` with the language's marker in upper case and `%P` with it in lower case (`%r` is expanded to `%I:%M:%S %p` first). If `intl` is missing, it falls back to `strftime()`, which is deprecated as of PHP 8.1.
+Date and time formats are stored as strftime-style strings (for example `%B %d, %Y`). `Alledia\OSTimer\DateTime::localeFormat()` converts them to ICU patterns and formats them with `IntlDateFormatter` in the current site language. Some tokens have no exact ICU equivalent; they are marked in the `$icuFormat` map in `DateTime.php`. ICU has no AM/PM token with a fixed case, so `replaceMeridiem()` replaces `%p` with the language's marker in upper case and `%P` with it in lower case (`%r` is expanded to `%I:%M:%S %p` first). If `intl` is missing, it falls back to `strftime()`, which is deprecated as of PHP 8.1.
 
 ### Installer
 
@@ -355,7 +355,7 @@ To see this, check the network request to `index.php?option=com_ajax&module=osti
 
 ## Known issues
 
-- **Year around New Year.** The supplied date formats use `%G`, which is the ISO week-numbering year, not the calendar year. For a few days around 1 January the shown year can be off by one (for example, 31 December 2029 shows as 2030). Using `%Y` in the format strings would fix this.
 - **Caching.** The seconds remaining are worked out on the server and written into the page. If the page or module output is cached, the countdown starts from the cached time and runs ahead or behind.
+- **Translators: use `%Y` for the year.** `%G` is the ISO week-numbering year, which differs from the calendar year for a few days around 1 January (31 December 2029 is in week 1 of 2030). `DateTimeTest::testYearAroundNewYear` checks the shipped formats.
 - **`ev_image`.** The code reads an `ev_image` setting, but only the Pro edition's manifest has a field for it.
 - **Without `intl`.** The `strftime()` fallback is deprecated from PHP 8.1, so sites without `intl` get deprecation notices on PHP 8.1 and later. PHP 9 is expected to remove `strftime()`.
