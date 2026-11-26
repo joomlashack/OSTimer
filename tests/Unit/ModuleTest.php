@@ -65,7 +65,10 @@ class ModuleTest extends ModuleTestCase
             $output
         );
         $this->assertStringContainsString('<span id="clockJS' . $event->instanceId . '"></span>', $output);
-        $this->assertMatchesRegularExpression('/let secondsLeft\s*=\s*' . $event->seconds . ',/', $output);
+        $this->assertMatchesRegularExpression(
+            '/let endTime\s*=\s*Date\.now\(\) \+ ' . $event->seconds . ' \* 1000,/',
+            $output
+        );
     }
 
     public function testOneDayIsSingular(): void

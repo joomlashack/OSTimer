@@ -211,10 +211,10 @@ The layout gets these values from `$this->event`:
 
 ### Live countdown
 
-When **Show hours and minutes** and **JavaScript effect** are both on and the event hasn't passed, the layout calls `$this->printCountDownJS()`. That prints an inline script (plain JavaScript, no jQuery) which counts down once a second from `event->seconds`. It writes into:
+When **Show hours and minutes** and **JavaScript effect** are both on and the event hasn't passed, the layout calls `$this->printCountDownJS()`. That prints an inline script (plain JavaScript, no jQuery) that counts down to a fixed end time, `endTime`, and updates each time the displayed second changes. It writes into:
 
-- `#clockJS{instanceId}`: hours, minutes and seconds (inside `DetailCount`)
-- `#clockDayJS{instanceId}`: the day count
+- `#clockJS{instanceId}`: hours, minutes and seconds (inside `DetailCount`), then the end text
+- `#clockDayJS{instanceId}`: the day count, cleared when the countdown ends
 
 Unit labels come from the `MOD_OSTIMER_TRANSLATE_*` language strings.
 

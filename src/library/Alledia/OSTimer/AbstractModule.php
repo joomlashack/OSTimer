@@ -300,9 +300,8 @@ JSCRIPT;
                     return;
                 }
 
-                let secondsLeft   = <?php echo $this->event->seconds; ?>,
-                    countActive   = true,
-                    countStepper  = -1,
+                // When the event happens, in milliseconds by the visitor's clock
+                let endTime       = Date.now() + <?php echo $this->event->seconds; ?> * 1000,
                     showZeroDay   = <?php echo $this->showZeroDay ? 'true' : 'false'; ?>,
                     transText     = <?php echo json_encode($transText); ?>,
                     finishMessage = <?php echo json_encode((string)$this->event->textEnd); ?>,
@@ -347,6 +346,10 @@ JSCRIPT;
                     if (timeLeft < 0) {
                         clockJS.innerHTML = finishMessage;
 
+                        if (clockDayJS) {
+                            clockDayJS.innerHTML = '';
+                        }
+
                         return;
                     }
 
@@ -361,25 +364,19 @@ JSCRIPT;
                     }
                 };
 
-                countStepper = Math.ceil(countStepper);
+                let tick = function() {
+                    let msLeft   = endTime - Date.now(),
+                        timeLeft = Math.floor(msLeft / 1000);
 
-                if (countStepper === 0) {
-                    countActive = false;
-                }
+                    countBack(timeLeft);
 
-                let SetTimeOutPeriod = (Math.abs(countStepper) - 1) * 1000 + 990;
+                    if (timeLeft >= 0) {
+                        // Wake just after the displayed second changes
+                        setTimeout(tick, (msLeft % 1000) + 10);
+                    }
+                };
 
-                if (countActive) {
-                    let repeatFunc = function() {
-                        secondsLeft += countStepper;
-                        countBack(secondsLeft);
-                        setTimeout(repeatFunc, SetTimeOutPeriod);
-                    };
-                    repeatFunc();
-
-                } else {
-                    countBack(secondsLeft);
-                }
+                tick();
             })(<?php echo $this->event->instanceId; ?>);
         </script>
         <?php
