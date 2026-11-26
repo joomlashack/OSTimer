@@ -65,6 +65,7 @@ class ModuleTest extends ModuleTestCase
             $output
         );
         $this->assertStringContainsString('<span id="clockJS' . $event->instanceId . '"></span>', $output);
+        $this->assertFalse($event->visitorClock);
         $this->assertMatchesRegularExpression(
             '/let endTime\s*=\s*Date\.now\(\) \+ ' . $event->seconds . ' \* 1000,/',
             $output
@@ -88,6 +89,49 @@ class ModuleTest extends ModuleTestCase
         $this->assertStringContainsString('finishMessage = "It\'s over"', $output);
         $this->assertStringContainsString('"day":["%s Days","%s Day"]', $output);
         $this->assertStringContainsString('"second":["%s Secs.","%s Sec."]', $output);
+    }
+
+    /**
+     * A cached copy can be shown long after it was built, so the seconds left when
+     * it was built are wrong. The script counts to the event's own time instead,
+     * by the visitor's clock.
+     *
+     * @dataProvider cacheProvider
+     */
+    public function testClock(array $params, int $globalCaching, array $plugins, bool $visitorClock): void
+    {
+        $this->app->config['caching'] = $globalCaching;
+        $this->setEnabledPlugins($plugins);
+
+        $module = $this->createModule($this->eventAt($this->fromNow('+3 days'), $params));
+        $output = $this->render($module);
+        $event  = $this->getEvent($module);
+
+        $this->assertSame($visitorClock, $event->visitorClock);
+
+        $endTime = $visitorClock
+            ? 'let endTime       = ' . ($event->timestamp * 1000) . ','
+            : 'let endTime       = Date.now() + ' . $event->seconds . ' * 1000,';
+        $this->assertStringContainsString($endTime, $output);
+    }
+
+    /**
+     * Module settings, global caching, enabled plugins, whether the visitor's clock is used
+     *
+     * @return array[]
+     */
+    public function cacheProvider(): array
+    {
+        return [
+            'no caching'                  => [[], 0, [], false],
+            'module cache'                => [['cache' => 1], 1, [], true],
+            'module cache, global off'    => [['cache' => 1], 0, [], false],
+            'module set to no caching'    => [['cache' => 0], 1, [], false],
+            'module caches by itself'     => [['cache' => 1, 'cachemode' => 'id'], 1, [], false],
+            'page cache'                  => [[], 0, ['system/cache'], true],
+            'page cache and module cache' => [['cache' => 1], 1, ['system/cache'], true],
+            'other plugins'               => [[], 0, ['system/sef', 'content/cache'], false],
+        ];
     }
 
     /**

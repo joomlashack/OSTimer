@@ -40,6 +40,13 @@ class TestApplication
     public array $messages = [];
 
     /**
+     * Global configuration
+     *
+     * @var array
+     */
+    public array $config = ['caching' => 0];
+
+    /**
      * @var Language
      */
     protected Language $language;
@@ -120,6 +127,17 @@ class TestApplication
         }
 
         return 'testtemplate';
+    }
+
+    /**
+     * @param string $name
+     * @param mixed  $default
+     *
+     * @return mixed
+     */
+    public function get(string $name, $default = null)
+    {
+        return $this->config[$name] ?? $default;
     }
 
     /**

@@ -56,6 +56,11 @@ class ManifestTest extends Unit
     protected const PRO_SETTINGS = ['ev_image'];
 
     /**
+     * Settings Joomla's module renderer reads, which modules don't put in their form
+     */
+    protected const JOOMLA_SETTINGS = ['cachemode'];
+
+    /**
      * @var ?SimpleXMLElement
      */
     protected static ?SimpleXMLElement $manifest = null;
@@ -219,7 +224,12 @@ class ManifestTest extends Unit
         $this->assertNotEmpty($matches[1]);
         $this->assertSame(
             [],
-            array_values(array_diff(array_unique($matches[1]), $this->getFieldNames(), static::PRO_SETTINGS))
+            array_values(array_diff(
+                array_unique($matches[1]),
+                $this->getFieldNames(),
+                static::PRO_SETTINGS,
+                static::JOOMLA_SETTINGS
+            ))
         );
     }
 

@@ -31,6 +31,7 @@ use JDatabaseDriverSqlite;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Language;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Version;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Sqlite\SqliteDriver;
@@ -87,6 +88,7 @@ abstract class ModuleTestCase extends Unit
         Factory::$document    = $this->document;
 
         $this->createDatabase();
+        $this->setEnabledPlugins([]);
 
         foreach (static::HTML_STUBS as $key) {
             HTMLHelper::register($key, function (...$args) use ($key) {
@@ -112,9 +114,38 @@ abstract class ModuleTestCase extends Unit
             HTMLHelper::unregister($key);
         }
 
+        $plugins = new ReflectionProperty(PluginHelper::class, 'plugins');
+        $plugins->setValue(null, null);
+
         restore_error_handler();
 
         parent::tearDown();
+    }
+
+    /**
+     * Sets the plugins PluginHelper reports as enabled, instead of reading them from
+     * #__extensions
+     *
+     * @param string[] $plugins As group/element, such as system/cache
+     *
+     * @return void
+     */
+    protected function setEnabledPlugins(array $plugins): void
+    {
+        $loaded = [];
+        foreach ($plugins as $id => $plugin) {
+            [$type, $name] = explode('/', $plugin);
+
+            $loaded[] = (object)[
+                'id'     => $id + 1,
+                'type'   => $type,
+                'name'   => $name,
+                'params' => '{}',
+            ];
+        }
+
+        $property = new ReflectionProperty(PluginHelper::class, 'plugins');
+        $property->setValue(null, $loaded);
     }
 
     /**
@@ -127,8 +158,10 @@ abstract class ModuleTestCase extends Unit
     protected function setLanguage(string $tag): void
     {
         $language = $this->createLanguage($tag);
+        $config   = $this->app->config;
 
-        $this->app = new TestApplication($language, $this->document);
+        $this->app         = new TestApplication($language, $this->document);
+        $this->app->config = $config;
 
         Factory::$application = $this->app;
         Factory::$language    = $language;

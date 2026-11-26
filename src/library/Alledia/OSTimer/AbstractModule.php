@@ -29,6 +29,7 @@ use Alledia\Framework\Joomla\Extension\AbstractFlexibleModule;
 use DateTimeZone;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\PluginHelper;
 
 // phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols
 defined('_JEXEC') or die();
@@ -133,18 +134,20 @@ abstract class AbstractModule extends AbstractFlexibleModule
         $timeLeft = $now->diff($eventTime);
 
         $this->event = (object)[
-            'instanceId'  => static::$instance,
-            'datetime'    => $eventTime,
-            'date'        => null,
-            'seconds'     => $eventTime->getTimestamp() - $now->getTimestamp(),
-            'title'       => $eventDisplayTitle ? $eventTitle : null,
-            'textEnd'     => $eventEndTime,
-            'days'        => $timeLeft->format('%r%a'),
-            'expired'     => $timeLeft->invert == 1,
-            'JS_enable'   => $eventDisplayHour && $eventJs && $timeLeft->invert == 0,
-            'DetailCount' => null,
-            'detailLink'  => null,
-            'image'       => $eventImage
+            'instanceId'   => static::$instance,
+            'datetime'     => $eventTime,
+            'date'         => null,
+            'timestamp'    => $eventTime->getTimestamp(),
+            'seconds'      => $eventTime->getTimestamp() - $now->getTimestamp(),
+            'visitorClock' => $this->isOutputCached(),
+            'title'        => $eventDisplayTitle ? $eventTitle : null,
+            'textEnd'      => $eventEndTime,
+            'days'         => $timeLeft->format('%r%a'),
+            'expired'      => $timeLeft->invert == 1,
+            'JS_enable'    => $eventDisplayHour && $eventJs && $timeLeft->invert == 0,
+            'DetailCount'  => null,
+            'detailLink'   => null,
+            'image'        => $eventImage
         ];
 
         $this->showDay = $this->showZeroDay = (
@@ -301,7 +304,9 @@ JSCRIPT;
                 }
 
                 // When the event happens, in milliseconds by the visitor's clock
-                let endTime       = Date.now() + <?php echo $this->event->seconds; ?> * 1000,
+                let endTime       = <?php echo $this->event->visitorClock
+                        ? $this->event->timestamp * 1000
+                        : 'Date.now() + ' . $this->event->seconds . ' * 1000'; ?>,
                     showZeroDay   = <?php echo $this->showZeroDay ? 'true' : 'false'; ?>,
                     transText     = <?php echo json_encode($transText); ?>,
                     finishMessage = <?php echo json_encode((string)$this->event->textEnd); ?>,
@@ -380,6 +385,25 @@ JSCRIPT;
             })(<?php echo $this->event->instanceId; ?>);
         </script>
         <?php
+    }
+
+    /**
+     * Whether Joomla may cache the module's output and show it long after it was
+     * built. Joomla's module renderer caches it when the module's Caching option and
+     * global caching are both on, and the System - Page Cache plugin caches whole
+     * pages. The countdown then can't rely on the seconds left when it was built,
+     * so it uses the visitor's clock instead.
+     *
+     * @return bool
+     */
+    protected function isOutputCached(): bool
+    {
+        // Same test as Joomla's ModuleRenderer. The id and safeuri modes leave caching to the module.
+        $moduleCache = $this->params->get('cache', 0) == 1
+            && Factory::getApplication()->get('caching') >= 1
+            && in_array($this->params->get('cachemode', 'static'), ['id', 'safeuri']) == false;
+
+        return $moduleCache || PluginHelper::isEnabled('system', 'cache');
     }
 
     /**
