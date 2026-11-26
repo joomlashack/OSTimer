@@ -82,16 +82,35 @@ class AjaxHelperTest extends ModuleTestCase
         $this->assertSame('July 05, 2030 02:23 +09:00', $output);
     }
 
-    public function testOffsetWithoutATimezoneUsesGmt(): void
+    /**
+     * No timezone is 17 minutes from UTC
+     *
+     * @dataProvider gmtProvider
+     */
+    public function testOffsetWithoutATimezoneUsesGmt(int $offset, string $expected): void
     {
-        // No timezone is 17 minutes east of UTC
         $output = $this->request([
             'tzid'   => '',
-            'offset' => -17,
+            'offset' => $offset,
             'tz'     => 'P',
+            'debug'  => 1,
         ]);
 
-        $this->assertSame('July 04, 2030 17:40 +00:17', $output);
+        $this->assertStringEndsWith('</div>' . $expected, $output);
+        $this->assertStringContainsString('<li>GMTOK: ', $output);
+    }
+
+    /**
+     * Browser offsets are minutes behind UTC
+     *
+     * @return array[]
+     */
+    public function gmtProvider(): array
+    {
+        return [
+            'east' => [-17, 'July 04, 2030 17:40 +00:17'],
+            'west' => [17, 'July 04, 2030 17:06 -00:17'],
+        ];
     }
 
     public function testNoTimezoneLabel(): void

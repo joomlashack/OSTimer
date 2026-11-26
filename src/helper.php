@@ -145,11 +145,14 @@ abstract class ModOstimerHelper
             }
 
             // Still nothing! Use the offset to create a GMT+hh:mm type timezone
-            $offsetMinutes = $offset / 60;
+            $offsetMinutes = intdiv(abs($offset), 60);
 
-            $hours     = intval($offsetMinutes / 60);
-            $minutes   = abs($offsetMinutes % 60);
-            $gmtString = sprintf('GMT%+03d:%02d', $hours, $minutes);
+            $gmtString = sprintf(
+                'GMT%s%02d:%02d',
+                $offset < 0 ? '-' : '+',
+                intdiv($offsetMinutes, 60),
+                $offsetMinutes % 60
+            );
 
             try {
                 $timezone = new DateTimeZone($gmtString);

@@ -358,5 +358,4 @@ To see this, check the network request to `index.php?option=com_ajax&module=osti
 - **Year around New Year.** The supplied date formats use `%G`, which is the ISO week-numbering year, not the calendar year. For a few days around 1 January the shown year can be off by one (for example, 31 December 2029 shows as 2030). Using `%Y` in the format strings would fix this.
 - **Caching.** The seconds remaining are worked out on the server and written into the page. If the page or module output is cached, the countdown starts from the cached time and runs ahead or behind.
 - **`ev_image`.** The code reads an `ev_image` setting, but only the Pro edition's manifest has a field for it.
-- **GMT fallback sign.** When `getAjax()` can't match the browser's offset to any timezone, it builds a `GMT±hh:mm` zone. For offsets west of UTC smaller than one hour the sign comes out positive. No current timezone has such an offset, so it only affects that last fallback.
 - **Without `intl`.** The `strftime()` fallback is deprecated from PHP 8.1, so sites without `intl` get deprecation notices on PHP 8.1 and later. PHP 9 is expected to remove `strftime()`.
