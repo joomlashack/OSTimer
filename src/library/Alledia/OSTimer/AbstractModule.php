@@ -305,7 +305,7 @@ JSCRIPT;
                     countStepper  = -1,
                     showZeroDay   = <?php echo $this->showZeroDay ? 'true' : 'false'; ?>,
                     transText     = <?php echo json_encode($transText); ?>,
-                    finishMessage = '<?php echo addslashes($this->event->textEnd); ?>',
+                    finishMessage = <?php echo json_encode((string)$this->event->textEnd); ?>,
                     clockDayJS    = document.getElementById('clockDayJS' + timerId);
 
                 let calcAge = function(timeLeft, num1, num2, doublezero) {

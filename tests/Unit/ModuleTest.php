@@ -82,10 +82,23 @@ class ModuleTest extends ModuleTestCase
             ['ev_endtime' => "It's over"]
         )));
 
-        // The end text is in a single-quoted JavaScript string
-        $this->assertStringContainsString("finishMessage = 'It\\'s over'", $output);
+        $this->assertStringContainsString('finishMessage = "It\'s over"', $output);
         $this->assertStringContainsString('"day":["%s Days","%s Day"]', $output);
         $this->assertStringContainsString('"second":["%s Secs.","%s Sec."]', $output);
+    }
+
+    /**
+     * The end text is a setting, so it can hold anything a JavaScript string can't
+     */
+    public function testEndTextCannotBreakTheScript(): void
+    {
+        $output = $this->render($this->createModule($this->eventAt(
+            $this->fromNow('+3 days'),
+            ['ev_endtime' => "Line one\nLine two</script><b>"]
+        )));
+
+        $this->assertStringContainsString('finishMessage = "Line one\\nLine two<\\/script><b>"', $output);
+        $this->assertSame(1, substr_count($output, '</script>'));
     }
 
     public function testStaticCountdownWithoutJavascript(): void
